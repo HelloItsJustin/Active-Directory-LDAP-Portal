@@ -1,0 +1,32 @@
+{
+  "deltaSync": {
+    "enabled": true,
+    "schedule": {
+      "type": "cron",
+      "expression": "*/15 * * * *"
+    },
+    "lastSyncState": {
+      "store": "file",
+      "path": "/var/lib/ldap-portal/last-delta-sync.state"
+    },
+    "changeDetection": {
+      "method": "modifyTimestamp",
+      "ldapAttribute": "modifyTimestamp"
+    },
+    "scope": {
+      "users": true,
+      "groups": true
+    },
+    "actions": {
+      "create": true,
+      "update": true,
+      "disable": true,
+      "delete": false
+    },
+    "logging": {
+      "logFile": "delta-sync.log",
+      "logLevel": "INFO",
+      "includeOldAndNewValues": true
+    }
+  }
+}

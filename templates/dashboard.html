@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - LDAP Portal{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">
+    <i class="fas fa-tachometer-alt"></i> Dashboard
+    <small class="text-muted">Welcome, {{ session.display_name }}!</small>
+</h1>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white shadow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Total Users</h6>
+                        <h2 class="mb-0">{{ user_count }}</h2>
+                    </div>
+                    <i class="fas fa-users fa-3x opacity-50"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{{ url_for('users') }}" class="text-white text-decoration-none">
+                    View All Users <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-success text-white shadow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Total Groups</h6>
+                        <h2 class="mb-0">{{ group_count }}</h2>
+                    </div>
+                    <i class="fas fa-layer-group fa-3x opacity-50"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{{ url_for('groups') }}" class="text-white text-decoration-none">
+                    View All Groups <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-info text-white shadow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Active Session</h6>
+                        <h5 class="mb-0">{{ session.username }}</h5>
+                    </div>
+                    <i class="fas fa-user-check fa-3x opacity-50"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{{ url_for('profile') }}" class="text-white text-decoration-none">
+                    View Profile <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row">
+    <!-- Recent Logged-In Users -->
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-clock"></i> Recently Logged In Users</h5>
+            </div>
+            <div class="card-body">
+                {% if users %}
+                <div class="list-group">
+                    {% for user in users %}
+                    <a href="{{ url_for('user_detail', username=user.uid) }}" 
+                       class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-user-circle text-primary"></i>
+                                <strong>{{ user.display_name }}</strong>
+                                <br>
+                                <small class="text-muted">{{ user.email }}</small>
+                                {% if user.last_login %}
+                                <br>
+                                <small class="text-success">
+                                    <i class="fas fa-sign-in-alt"></i> 
+                                    Logged in: {{ user.last_login.strftime('%Y-%m-%d %H:%M:%S') }}
+                                </small>
+                                {% endif %}
+                            </div>
+                            <i class="fas fa-chevron-right text-muted"></i>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">
+                    <i class="fas fa-info-circle"></i> No recent login activity
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_activity %}
+                <div class="list-group">
+                    {% for log in recent_activity[:5] %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ log[0] }}</strong>
+                                {% if log[1] == 'LOGIN' %}
+                                <span class="badge bg-success">{{ log[1] }}</span>
+                                {% elif log[1] == 'LOGOUT' %}
+                                <span class="badge bg-secondary">{{ log[1] }}</span>
+                                {% else %}
+                                <span class="badge bg-info">{{ log[1] }}</span>
+                                {% endif %}
+                                <br>
+                                <small class="text-muted">{{ log[2] }}</small>
+                            </div>
+                            <small class="text-muted">{{ log[3].strftime('%H:%M:%S') }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No recent activity</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('activity') }}" class="text-decoration-none">
+                    View All Activity <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Groups Overview -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-layer-group"></i> Groups Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for group in groups %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6><i class="fas fa-users"></i> {{ group.name }}</h6>
+                                <p class="mb-0 text-muted">
+                                    <small>{{ group.members|length }} members</small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

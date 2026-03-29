@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - LDAP Portal{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">
+    <i class="fas fa-id-card"></i> My Profile
+</h1>
+
+<div class="row">
+    <!-- Profile Card -->
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-body text-center">
+                <i class="fas fa-user-circle fa-5x text-info mb-3"></i>
+                <h3>{{ user.display_name }}</h3>
+                <p class="text-muted">@{{ user.uid }}</p>
+                <hr>
+                <p class="mb-1"><i class="fas fa-envelope text-info"></i> {{ user.email }}</p>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="fas fa-info-circle"></i> Session Info</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Username:</strong> {{ session.username }}</p>
+                <p class="mb-1"><strong>Display Name:</strong> {{ session.display_name }}</p>
+                <p class="mb-0"><strong>Email:</strong> {{ session.email }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Profile Details -->
+    <div class="col-md-8">
+        <!-- Personal Information -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-user"></i> Personal Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr>
+                        <th width="30%">Username</th>
+                        <td>{{ user.uid }}</td>
+                    </tr>
+                    <tr>
+                        <th>Display Name</th>
+                        <td>{{ user.display_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>First Name</th>
+                        <td>{{ user.given_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Last Name</th>
+                        <td>{{ user.surname }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email Address</th>
+                        <td>{{ user.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>Distinguished Name</th>
+                        <td><code>{{ user.dn }}</code></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <!-- My Groups -->
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-layer-group"></i> My Groups
+                    <span class="badge bg-light text-dark">{{ user.groups|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user.groups %}
+                <div class="row">
+                    {% for group in user.groups %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6><i class="fas fa-users text-success"></i> {{ group.split(',')[0].replace('cn=', '') }}</h6>
+                                <small class="text-muted">{{ group }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">You are not a member of any groups</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

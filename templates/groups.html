@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Groups - LDAP Portal{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">
+    <i class="fas fa-layer-group"></i> Group Management
+    <span class="badge bg-success">{{ groups|length }} Groups</span>
+</h1>
+
+<!-- Groups Grid -->
+<div class="row">
+    {% for group in groups %}
+    <div class="col-md-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-users"></i> {{ group.name }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    <strong><i class="fas fa-user"></i> Members:</strong>
+                    <span class="badge bg-primary">{{ group.members|length }}</span>
+                </p>
+                
+                <div class="list-group" style="max-height: 300px; overflow-y: auto;">
+                    {% for member in group.members %}
+                    <div class="list-group-item list-group-item-action p-2">
+                        <i class="fas fa-user-circle text-success"></i>
+                        {{ member.split(',')[0].replace('uid=', '') }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card-footer text-muted">
+                <small><strong>DN:</strong> {{ group.dn }}</small>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
